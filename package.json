@@ -6,7 +6,7 @@
     "build": "node build.mjs",
     "dev": "wrangler dev --port 8137",
     "deploy": "wrangler deploy",
-    "test": "node test.mjs && node test-balls.mjs && node test-rank.mjs"
+    "test": "node test.mjs && node test-balls.mjs && node test-match.mjs && node test-rank.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

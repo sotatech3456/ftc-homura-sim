@@ -1,9 +1,7 @@
 // ランキングの検査。wrangler dev を一時的に立ち上げ、手元のデータベースで試す
 import { spawn } from 'node:child_process'; import assert from 'node:assert/strict'; import { mkdtempSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
-import { cleanName, validScore } from './worker/index.js';
-const good = { score: 46, tips: 2, shots: 20, side: 'red' };
-assert.equal(cleanName('  ほむら\u0000\n  太郎 '), 'ほむら 太郎'); assert.equal([...cleanName('🔥'.repeat(20))].length, 12); assert.equal(cleanName(5), '');
-assert(validScore(good)); assert(validScore({ score: 6, tips: 0, shots: 0, side: 'blue' })); for (const bad of [{ score: 45 }, { score: 9999 }, { tips: 1.5 }, { tips: 0 }, { shots: -1 }, { side: 'x' }]) assert(!validScore({ ...good, ...bad }), JSON.stringify(bad));
+import { LINES, total } from './src/match.js';
+const counts = o => ({ ...Object.fromEntries(LINES.map(l => [l.key, 0])), leave: 1, teleopTips: 2, ...o }), good = { counts: counts(), side: 'red' };
 const port = 8791, base = `http://localhost:${port}`, dir = mkdtempSync(join(tmpdir(), 'homura-'));
 const p = spawn(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'dev', '--port', port, '--persist-to', dir, '--var', 'MIN_RUN_MS:1500'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } });
 let log = ''; for (const o of [p.stdout, p.stderr]) o.on('data', d => log += d);
@@ -16,9 +14,10 @@ try {
   await wait(1700);
   const add = (i, name, o) => post('/api/scores', { ...good, ...o, name, run: runs[i] });
   assert.equal((await add(0, 'A'))[1].rank, 1); assert.equal((await add(0, 'A'))[0], 409);            // 2回目は使えない
-  assert.equal((await add(1, '<b>B</b>', { shots: 12 }))[1].rank, 1);                                 // 同点は撃った球が少ないほうが上
-  assert.equal((await add(2, 'C', { score: 20, tips: 1 }))[1].rank, 3); assert.equal((await add(3, ' '))[0], 400); assert.equal((await add(3, 'D', { score: 45 }))[0], 400);
-  assert.deepEqual((await list()).map(q => q.name), ['<b>B</b>', 'A', 'C']);
+  assert.equal((await add(1, 'B', { score: 9999 }))[1].rank, 1);                                      // 送られた点は使わず、同点は同じ順位
+  assert.equal((await add(2, 'C', { counts: counts({ teleopTips: 1 }) }))[1].rank, 3);
+  for (const [name, o] of [['<b>', {}], [' ', {}], ['D', { counts: counts({ teleopTips: 99 }) }], ['D', { counts: null }], ['D', { side: 'x' }]]) assert.equal((await add(3, name, o))[0], 400);
+  assert.deepEqual((await list()).map(q => [q.name, q.score, q.tips]), [['A', total(counts()), 2], ['B', 43, 2], ['C', 23, 1]]);
   assert.equal((await post('/api/start', {}, { origin: 'https://example.com' }))[0], 403);
   let limited = false; for (let i = 0; i < 25 && !limited; i++) limited = (await post('/api/start', {}))[0] === 429; assert(limited, '回数の制限が効いていない');
   console.log('ランキング OK');
