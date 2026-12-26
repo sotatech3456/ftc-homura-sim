@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homura ドライバー練習</title>
+<meta name="claude:search" content="FTCロボット Homura の運転を練習する3Dブラウザゲーム。キーボードでメカナム機体を動かし、床の球を拾って、傾くHIVEのCELLへタレットから撃つ。部品のスペックから計算した速さで動き、暗い画面に3Dのフィールドと計器が出る。FTC driver practice simulator, robotics game.">
+<meta name="description" content="FTCロボット Homura の運転を練習する3Dブラウザゲーム">
+<style>
+:root{--bg:#14171a;--panel:#1d2125;--line:#363c42;--text:#eceff1;--dim:#a3abb2;--accent:#f0643c;--red:#b23a3a;--blue:#3560b0;--ok:#5fbf8a}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:15px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+canvas#view{touch-action:none;cursor:grab;position:fixed;inset:0;width:100%;height:100%;display:block}
+button,select,input{font:inherit;color:inherit}button{background:#282d32;border:1px solid var(--line);border-radius:4px;padding:8px 16px;cursor:pointer}
+button:hover{background:#333a40}button.on{background:var(--text);color:#14171a;border-color:var(--text)}button.red.on{background:var(--red);color:#fff;border-color:var(--red)}button.blue.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.num{font-variant-numeric:tabular-nums}
+#clock{position:fixed;top:0;left:50%;transform:translateX(-50%);background:var(--panel);padding:6px 26px 8px;text-align:center;border-radius:0 0 4px 4px}#clock small{display:block;color:var(--dim);font-size:13px;line-height:1.3}#clock b{font-size:28px;line-height:1.1}
+#tools{position:fixed;top:12px;right:12px;display:flex;gap:8px}#hud{position:fixed;left:14px;bottom:14px;background:var(--panel);border-radius:4px;padding:12px 18px;display:flex;gap:20px;align-items:center}
+#hud svg{width:92px;height:92px}#hud dl{display:grid;grid-template-columns:auto auto;gap:0 14px;align-items:baseline}#hud dt,.dim{color:var(--dim);font-size:13px}#hud dd{text-align:right;font-size:17px}
+.lamp{font-size:14px;min-width:10.5em}.lamp::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--dim)}.lamp.ok::before{background:var(--ok)}.lamp.late::before{background:var(--accent)}
+#info{position:fixed;right:12px;top:66px;width:290px;background:var(--panel);border-radius:4px;padding:12px 16px;font-size:13px}#info table{width:100%;border-collapse:collapse}#info td,#info th{text-align:right;padding:1px 0;font-weight:400}#info th:first-child,#info td:first-child{text-align:left}#info th{color:var(--dim)}
+.veil{position:fixed;inset:0;background:#0b0d0fb0;display:grid;place-items:center;padding:16px;overflow:auto}[hidden]{display:none!important}
+.box{background:var(--panel);border-radius:6px;padding:26px 30px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}.box.wide{width:min(980px,100%)}
+h1{font-size:24px;line-height:1.3;margin-bottom:4px}h2{font-size:17px;margin:22px 0 8px}.box p{color:var(--dim);max-width:62ch}
+.row{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row>div{display:flex;gap:8px}.row button{flex:1}.end{display:flex;justify-content:space-between;gap:8px;margin-top:20px;flex-wrap:wrap}.go{background:var(--accent);border-color:var(--accent);color:#1b0d07;font-weight:600;min-width:150px}.go:hover{background:#ff7d57}
+.parts{width:100%;border-collapse:collapse;font-size:14px}.parts td,.parts th{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}.parts th{color:var(--dim);font-size:13px}.parts td.num{white-space:nowrap}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px}.set label{display:block;font-size:13px;color:var(--dim)}.set select,.set input[type=number]{width:100%;background:#14171a;border:1px solid var(--line);border-radius:4px;padding:7px 9px;color:var(--text);font-size:14px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 20px}.res b{display:block;font-size:22px;line-height:1.3}.keys{display:grid;grid-template-columns:auto 1fr auto;gap:6px 18px;font-size:14px}.keys kbd{font:inherit;font-weight:600}.keys span:nth-child(3n){color:var(--dim)}
+#touch{display:none;margin-top:10px}@media(hover:none) and (pointer:coarse){#touch{display:block;color:var(--accent)}}.credit{margin-top:18px;font-size:13px}.credit a{color:inherit}
+.short{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px}.short b{font-weight:600}.short span{color:var(--dim)}#tips{position:fixed;left:14px;top:12px;background:var(--panel);border-radius:4px;padding:10px 14px}.box .short{margin-top:16px;grid-template-columns:auto 1fr auto 1fr}
+#entry{display:flex;gap:8px;margin-top:20px;align-items:end;flex-wrap:wrap}#entry label{flex:1 1 200px;font-size:13px;color:var(--dim)}#name{display:block;width:100%;margin-top:4px;background:#14171a;border:1px solid var(--line);border-radius:4px;padding:8px 10px;color:var(--text);font-size:16px}#note{margin-top:10px;min-height:1.6em}
+#rankList{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}#rankList th,#rankList td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-weight:400;white-space:nowrap}#rankList th{color:var(--dim);font-size:13px}#rankList :is(th,td):nth-child(2){text-align:left;width:100%}#rankList td:nth-child(3){font-weight:600}#rankList .mine td{background:var(--accent);color:#1b0d07}
+#toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-size:64px;font-weight:700;pointer-events:none}
+@media(max-width:900px){#tips{display:none}}@media(max-width:700px){#info{display:none}.box .short{grid-template-columns:auto 1fr}#rankList :is(th,td):nth-child(n+5){display:none}#hud{gap:10px 12px;padding:10px 12px;flex-wrap:wrap;right:14px}#hud svg{width:64px;height:64px}#hud dl{gap:0 8px}.box{padding:20px 18px}.row{grid-template-columns:1fr}#tools{top:64px}}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="clock" hidden><small id="mode">練習</small><b class="num" id="time">0:00</b><small class="num" id="vScore"></small></div>
+<div id="tips" class="short" hidden><b>W A S D</b><span>走る</span><b>Q E</b><span>回る</span><b>スペース</b><span>撃つ</span><b>ドラッグ</b><span>見る向き</span><b>ホイール</b><span>寄る・引く</span><b>V / R</b><span>視点の切替 / 戻す</span><b>H</b><span>すべての操作</span><b>F</b><span>この説明を消す</span></div>
+<div id="tools" hidden><button id="helpBtn2">操作</button><button id="partsBtn2">部品と性能</button><button id="menuBtn">メニュー</button></div>
+<div id="hud" hidden>
+ <svg viewBox="-50 -50 100 100" aria-label="タレットの向き"><circle r="46" fill="none" stroke="#363c42" stroke-width="2"/><path id="limit" stroke="#f0643c" stroke-width="3"/><rect x="-15" y="-20" width="30" height="35" rx="2" fill="#363c42"/><path d="M-8 -20h16" stroke="#eceff1" stroke-width="3"/><path id="goal" d="M0 -46v12" stroke="#5fbf8a" stroke-width="5"/><path id="gun" d="M0 0v-38" stroke="#eceff1" stroke-width="5" stroke-linecap="round"/></svg>
+ <div><dl class="num"><dt>速さ</dt><dd id="vSpeed"></dd><dt>旋回</dt><dd id="vSpin"></dd><dt>タレット</dt><dd id="vTurret"></dd></dl><div id="aim" class="lamp"></div></div>
+ <div><dl class="num"><dt>球（吸い込み <span id="intake"></span>）</dt><dd id="vBalls"></dd><dt>シューター</dt><dd id="vRpm"></dd><dt>傾くまで</dt><dd id="vHive"></dd></dl><div id="shot" class="lamp"></div></div></div>
+<div id="info" class="num" hidden></div><div id="toast"></div>
+<div class="veil" id="menu"><div class="box"><h1>Homura ドライバー練習</h1><p>FTCロボット Homura の設計データと、部品のスペックから計算した速さで動きます。前で床の黄色い球を拾い（4個まで）、上を向いたCELLの口へ撃ちます。球が貯まるとHIVEが傾いて20点です。試合の得点はランキングに登録できます。</p><p id="touch">運転にはキーボードかゲームパッドが必要です。パソコンで開いてください。</p>
+ <div class="row"><span>練習</span><div data-pick="mode"><button data-v="free">運転</button><button data-v="match">試合 2:00</button></div></div>
+ <div class="row"><span>アライアンス</span><div data-pick="side"><button class="red" data-v="red">赤</button><button class="blue" data-v="blue">青</button></div></div>
+ <div class="row"><span>立つ場所</span><div data-pick="stand"><button data-v="left">左</button><button data-v="mid">真ん中</button><button data-v="right">右</button></div></div>
+ <div class="row"><span>画質</span><div data-pick="quality"><button data-v="high">標準</button><button data-v="low">軽い</button></div></div>
+ <div class="end"><span><button id="partsBtn">部品と性能</button> <button id="helpBtn">操作</button> <button id="rankBtn">ランキング</button></span><button class="go" id="start">はじめる</button></div><div class="short"><b>W A S D</b><span>走る</span><b>Q E</b><span>回る</span><b>スペース</b><span>撃つ（押し続ける）</span><b>I</b><span>吸い込みのON/OFF</span><b>ドラッグ</b><span>見る向き</span><b>ホイール</b><span>寄る・引く</span><b>V / R</b><span>視点の切替 / 戻す</span><b>H</b><span>すべての操作</span></div><p class="credit">個人が作った非公式の練習用ゲームです。FIRSTや元のゲームの作者とは関係ありません。参考: <a href="https://hokage-sim.pages.dev/" target="_blank" rel="noopener">hokage-sim</a>、<a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener">BIOBUZZ公式マニュアル</a></p></div></div>
+<div class="veil" id="parts" hidden><div class="box wide"><h1>部品と性能</h1><p>値を変えると、その場で計算し直して機体の動きに反映します。</p>
+ <h2>計算結果</h2><div class="res num" id="result"></div><h2>変えられる条件</h2><div class="set" id="settings"></div>
+ <h2>部品ごとの計算</h2><table class="parts" id="table"></table><h2>仮定した値</h2><p id="assume"></p>
+ <div class="end"><button id="defaults">元の値に戻す</button><button class="go" data-close>閉じる</button></div></div></div>
+<div class="veil" id="help" hidden><div class="box"><h1>操作</h1><p>右の列はゲームパッドのボタンです。</p><div id="keys"></div><div class="end"><span></span><button class="go" data-close>閉じる</button></div></div></div>
+<div class="veil" id="over" hidden><div class="box"><h1>試合終了</h1><div class="res num" id="score" style="margin-top:14px"></div><form id="entry"><label>ランキングに載せる名前（12文字まで。全員に見えるので、本名は避けてください）<input id="name" maxlength="12" autocomplete="off" required></label><button class="go" id="send">登録する</button></form><p id="note" role="status"></p><div class="end"><span><button data-menu>メニューへ</button> <button id="rankBtn2">ランキング</button></span><button class="go" id="again">もう一度</button></div></div></div>
+<div class="veil" id="rank" hidden><div class="box"><h1>ランキング</h1><p id="rankNote" role="status"></p><table id="rankList"></table><div class="end"><span></span><button class="go" data-close>閉じる</button></div></div></div>
+<script id="mesh" type="application/octet-stream;base64">/*MESH*/</script><script type="module">/*CODE*/</script></body></html>
