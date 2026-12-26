@@ -16,4 +16,7 @@ for (const kind of ['all', 'load', 'stay']) for (const side of process.argv[2] ?
   assert.equal(c.leave, kind === 'stay' ? 0 : 1); if (kind !== 'stay') assert.equal(c.autoPark, 1); if (n === 0) { if (kind !== 'stay') assert(c.autoTips >= 1); G.time = 150; let guard = 0;   // 残りのTELEOPは長いので飛ばす
     while (!G.done && guard++ < 1700) G.step(.01, () => ({ f: 0, l: 0, t: 0, shoot: false })); assert(G.done && G.time >= TOTAL && G.time < TOTAL + 8.1); assert(validCounts(G.counts())); assert.equal(G.score, total(G.counts())); assert.deepEqual(G.cues, ['END']); }
 }
+{ // AUTOだけの練習: 30秒で終わり、AUTOの得点だけを数える
+  let seed = 5; const G = createGame({ ...DEFAULTS }, () => (seed = seed * 16807 % 2147483647) / 2147483647); G.reset('auto', process.argv[2] || 'blue', 'load'); while (!G.done) { assert(G.time < 30.1); G.step(.01, () => assert.fail('人の操作が使われた')); }
+  const c = G.counts(); assert(c.leave && c.autoPark && c.autoTips === 1 && !c.cells && !c.garden); assert.equal(G.score, 28); }
 console.log(sums); console.log('試合 OK');

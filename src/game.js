@@ -13,11 +13,11 @@ export function createGame(cfg, random = Math.random) {
     get ready() { return Math.abs(shooter.w - shooter.goal) < .012 * shooter.goal && Math.abs(G.hood - G.plan.el) < .01; }, get phase() { return G.mode === 'match' ? phaseAt(G.time) : G.mode === 'auto' ? { phase: 'AUTO', left: Math.max(0, TIMES.auto - G.time) } : { phase: 'FREE', left: G.time }; },
     counts() {
       const c = { ...G.facts }, live = !G.hive.moving;               // まだ終わっていない期間は、今終わったとして数える
-      if (G.time < TIMES.auto) { c.leave = +offWall(robot.body()); c.autoPark = +inZone(robot.body(), zone('loading', G.side)); }
+      if (G.time < TIMES.auto || G.mode === 'auto') { c.leave = +offWall(robot.body()); c.autoPark = +inZone(robot.body(), zone('loading', G.side)); }
       const early = G.time < TIMES.auto + TIMES.transition; c.autoTips = early ? G.hive.tips : G.facts.autoTips; c.teleopTips = early ? 0 : G.hive.tips - G.facts.autoTips;
       c.cells = live ? balls.inside(G.side).length : 0; c.garden = balls.list.filter(b => inGarden(b, zone('garden', G.side))).length;
       if (G.time < TOTAL) c.teleopPark = early ? 0 : +inZone(robot.body(), zone('loading', G.side));
-      for (const l of LINES) c[l.key] = Math.min(l.most, c[l.key]); return c;
+      for (const l of LINES) c[l.key] = G.mode === 'auto' && l.period !== 'AUTO' ? 0 : Math.min(l.most, c[l.key]); return c;
     },
     get score() { return G.mode === 'free' ? G.hive.tips * 20 + (G.hive.moving ? 0 : balls.inside(G.side).length * 2) : total(G.counts()); } };
   function reset(mode, side, kind) {
