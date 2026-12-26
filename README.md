@@ -86,3 +86,7 @@ npx wrangler d1 execute homura-sim-ranking --remote --command "DELETE FROM match
 ## 変更を提案する
 
 だれでも提案できます。GitHubで右上の Fork を押して自分用のコピーを作り、直してから Pull request を送ってください。取り込む前に `npm test` が通ることを確かめます。
+
+## ライセンス
+
+[MIT](LICENSE) です。著作権表示を残せば、だれでも自由に使い、直し、配れます。機体の形（`src/model.bin`）に含まれる市販部品の形の権利は、それぞれのメーカーにあります。

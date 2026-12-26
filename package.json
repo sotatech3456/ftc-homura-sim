@@ -2,6 +2,7 @@
   "name": "homura-sim",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "build": "node build.mjs",
     "dev": "wrangler dev --port 8137",
